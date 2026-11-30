@@ -14,11 +14,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -28,50 +23,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install dependencies and build web assets
-        run: |
-          if [ -f "package.json" ]; then
-            npm ci || npm install
-            npm run build --if-present
-          fi
-
-      - name: Prepare Android project (Capacitor auto-wrap if needed)
-        run: |
-          if [ ! -d "android" ]; then
-            if [ -d "dist" ]; then
-              WEB_DIR="dist"
-            elif [ -d "build" ]; then
-              WEB_DIR="build"
-            elif [ -d "out" ]; then
-              WEB_DIR="out"
-            elif [ -d "public" ] && [ -f "public/index.html" ]; then
-              WEB_DIR="public"
-            else
-              WEB_DIR="www"
-              mkdir -p www
-              rsync -av --exclude='www' --exclude='android' --exclude='node_modules' --exclude='.git' --exclude='.github' ./ www/
-            fi
-
-            if [ ! -f "package.json" ]; then
-              npm init -y
-            fi
-
-            npm install @capacitor/core @capacitor/cli @capacitor/android
-
-            if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-              npx cap init "VRC" "com.sliner87.vrc" --web-dir="$WEB_DIR"
-            fi
-
-            npx cap add android
-          fi
-
-          if [ -f "capacitor.config.json" ] || [ -f "capacitor.config.ts" ]; then
-            npx cap sync android
-          fi
-
       - name: Compile Debug APK
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -79,5 +32,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vrc-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
