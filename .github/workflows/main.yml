@@ -25,11 +25,13 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Install dependencies and build web app
+            - name: Install dependencies and build web app
+        env:
+          NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
         run: |
-          npm install --legacy-peer-deps.
+          npm install --legacy-peer-deps
           npm run build
-
+        
       - name: Build Debug APK
         working-directory: android
         run: |
