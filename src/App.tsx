@@ -49,8 +49,17 @@ function loadStored<T>(key: string, fallback: T): T {
   }
 }
 
+function getInitialSection(): AppSection {
+  if (typeof window === 'undefined') return 'remote';
+  const param = new URLSearchParams(window.location.search).get('section');
+  if (param === 'remote' || param === 'onn-codes' || param === 'devices' || param === 'macros') {
+    return param;
+  }
+  return 'remote';
+}
+
 export default function App() {
-  const [activeSection, setActiveSection] = useState<AppSection>('remote');
+  const [activeSection, setActiveSection] = useState<AppSection>(getInitialSection);
   const [devices, setDevices] = useState<SmartTVDevice[]>(() =>
     loadStored(STORAGE_KEYS.devices, DEFAULT_DEVICES)
   );

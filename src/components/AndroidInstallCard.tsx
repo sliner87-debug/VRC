@@ -8,7 +8,7 @@ interface AndroidInstallCardProps {
 }
 
 export function AndroidInstallCard({ hapticsEnabled, onToggleHaptics }: AndroidInstallCardProps) {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
   return (
@@ -22,7 +22,7 @@ export function AndroidInstallCard({ hapticsEnabled, onToggleHaptics }: AndroidI
         </div>
         {isInstalled && (
           <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-            Standalone Active
+            Installed on Device
           </span>
         )}
       </div>
@@ -48,40 +48,50 @@ export function AndroidInstallCard({ hapticsEnabled, onToggleHaptics }: AndroidI
           </button>
         </div>
 
+        {!isInstalled && isInstallable && (
+          <button
+            type="button"
+            onClick={() => void install()}
+            className="w-full h-10 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            <span>Install App on Android Home Screen</span>
+          </button>
+        )}
+
         <a
           href="/api/android/project-zip"
           download="OmniCast-Onn-55S4V1-Android-APK-Project.zip"
-          className="w-full h-10 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+          className={`w-full h-10 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+            !isInstalled && isInstallable
+              ? 'border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0E1116] hover:border-orange-500/50 text-zinc-800 dark:text-zinc-200'
+              : 'bg-orange-500 hover:bg-orange-600 text-white'
+          }`}
         >
           <Download className="w-3.5 h-3.5" />
-          <span>Download Android APK Project (.zip)</span>
+          <span>Download Native Android APK Project (.zip)</span>
         </a>
 
         <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
-          Preprogrammed native Kotlin app for <strong>Onn. 55S4V1 / W4K55M-1030</strong> (SmartCast PIN pairing, mDNS scan, WatchFree+, &amp; IR blaster).
+          Install instantly as a fullscreen Android PWA, or build the native Kotlin APK for <strong>Onn. 55S4V1 / W4K55M-1030</strong> (SmartCast PIN pairing, mDNS scan, &amp; IR blaster).
         </p>
 
-        {!isInstalled && (
+        {!isInstalled && !isInstallable && (
           <>
-            {isInstallable ? (
-              <button
-                type="button"
-                onClick={() => void install()}
-                className="w-full h-9 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0E1116] hover:border-orange-500/50 text-xs font-medium text-zinc-800 dark:text-zinc-200 inline-flex items-center justify-center gap-2"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-orange-500" />
-                <span>Install Web App on Android Home Screen</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowGuide((v) => !v)}
-                className="w-full h-9 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0E1116] hover:border-orange-500/50 text-xs font-medium text-zinc-800 dark:text-zinc-200 inline-flex items-center justify-center gap-2"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-orange-500" />
-                <span>{isIOS ? 'Install on iPhone / iPad' : 'How to Build the .APK & Install'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowGuide((v) => !v)}
+              className="w-full h-9 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0E1116] hover:border-orange-500/50 text-xs font-medium text-zinc-800 dark:text-zinc-200 inline-flex items-center justify-center gap-2"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-orange-500" />
+              <span>
+                {isIOS
+                  ? 'Install on iPhone / iPad'
+                  : isAndroid
+                    ? 'Install on Android Home Screen & APK Guide'
+                    : 'How to Install on Android & Build .APK'}
+              </span>
+            </button>
 
             {showGuide && (
               <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0B0D10] p-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed space-y-2">
@@ -92,13 +102,13 @@ export function AndroidInstallCard({ hapticsEnabled, onToggleHaptics }: AndroidI
                 ) : (
                   <>
                     <p>
-                      <strong>Option 1 — Build APK in Android Studio:</strong> Unzip the downloaded project, open the folder in Android Studio, and click <strong>Build → Generate APK</strong> (or run <code className="font-mono">gradle assembleDebug</code>).
+                      <strong>Option 1 — Instant Android App (Chrome):</strong> Open Chrome menu (<strong>⋮</strong>) on your Android phone and tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>) for fullscreen offline control.
                     </p>
                     <p>
-                      <strong>Option 2 — Cloud APK Build (No Install):</strong> Upload the unzipped folder to a GitHub repo and run the included <strong>Build Android APK</strong> workflow under Actions to download <code className="font-mono">app-debug.apk</code>.
+                      <strong>Option 2 — Build APK in Android Studio:</strong> Unzip the downloaded project, open the folder in Android Studio, and click <strong>Build → Generate APK</strong> (or run <code className="font-mono">gradle assembleDebug</code>).
                     </p>
                     <p>
-                      <strong>Option 3 — Instant Chrome App:</strong> Open Chrome menu (⋮) on Android and tap <strong>Install app</strong> for fullscreen offline control.
+                      <strong>Option 3 — Cloud APK Build (No Install):</strong> Upload the unzipped folder to a GitHub repo and run the included <strong>Build Android APK</strong> workflow under Actions to download <code className="font-mono">app-debug.apk</code>.
                     </p>
                   </>
                 )}

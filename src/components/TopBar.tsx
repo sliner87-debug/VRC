@@ -1,4 +1,5 @@
 import { Wifi } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type AppSection = 'remote' | 'onn-codes' | 'devices' | 'macros';
 
@@ -19,7 +20,7 @@ const NAV_ITEMS: Array<{ id: AppSection; label: string }> = [
 export function TopBar({ activeSection, onNavigate, onScanWifi, isScanning }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-white/10 bg-white/90 dark:bg-[#0B0D10]/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Single-element wordmark */}
         <button
           type="button"
@@ -56,13 +57,14 @@ export function TopBar({ activeSection, onNavigate, onScanWifi, isScanning }: To
           })}
         </nav>
 
-        {/* Zone 3: Single primary CTA */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Install & Scan Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
           <button
             type="button"
             onClick={onScanWifi}
             disabled={isScanning}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white transition-all whitespace-nowrap shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-semibold rounded-lg bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white transition-all whitespace-nowrap shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
           >
             <Wifi className={`w-3.5 h-3.5 ${isScanning ? 'animate-pulse' : ''}`} />
             <span>{isScanning ? 'Scanning Wi-Fi...' : 'Scan Wi-Fi'}</span>
