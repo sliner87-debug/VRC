@@ -46,8 +46,54 @@ jobs:
         with:
           gradle-version: ${{ steps.detect.outputs.version }}
 
+      - name: Generate missing debug.keystore
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import os, re, subprocess
+
+          if os.path.exists("debug.keystore"):
+              print("debug.keystore already exists.")
+              raise SystemExit(0)
+
+          store_pass = "android"
+          key_pass = "android"
+          key_alias = "androiddebugkey"
+
+          for path in ("app/build.gradle.kts", "app/build.gradle"):
+              if os.path.exists(path):
+                  text = open(path, "r", encoding="utf-8", errors="ignore").read()
+                  m = re.search(r'debugConfig[^{]*\{([^}]*)\}', text, re.S)
+                  block = m.group(1) if m else text
+                  sp = re.search(r'storePassword\s*=?\s*["\']([^"\']+)["\']', block)
+                  kp = re.search(r'keyPassword\s*=?\s*["\']([^"\']+)["\']', block)
+                  ka = re.search(r'keyAlias\s*=?\s*["\']([^"\']+)["\']', block)
+                  if sp:
+                      store_pass = sp.group(1)
+                  if kp:
+                      key_pass = kp.group(1)
+                  if ka:
+                      key_alias = ka.group(1)
+                  break
+
+          store_type = "JKS" if store_pass != key_pass else "PKCS12"
+          print(f"Generating debug.keystore (alias={key_alias}, type={store_type})...")
+          subprocess.run([
+              "keytool", "-genkeypair", "-v",
+              "-keystore", "debug.keystore",
+              "-storetype", store_type,
+              "-storepass", store_pass,
+              "-alias", key_alias,
+              "-keypass", key_pass,
+              "-keyalg", "RSA",
+              "-keysize", "2048",
+              "-validity", "10000",
+              "-dname", "CN=Android Debug,O=Android,C=US"
+          ], check=True)
+          EOF
+
       - name: Compile Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
