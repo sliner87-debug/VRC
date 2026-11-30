@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">OmniCast Remote</string>
+    <string name="nav_remote">Remote</string>
+    <string name="nav_onn_codes">Onn Codes</string>
+    <string name="nav_devices">Devices</string>
+    <string name="nav_macros">Macros</string>
+    <string name="scan_wifi">Scan Wi-Fi</string>
+    <string name="scanning_wifi">Scanning...</string>
+    <string name="voice_prompt">Speak TV command (e.g. Open Netflix, Volume up)</string>
+</resources>
