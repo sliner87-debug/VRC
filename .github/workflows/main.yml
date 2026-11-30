@@ -27,7 +27,7 @@ jobs:
 
       - name: Install dependencies and build web app
         run: |
-          npm install
+          npm install --legacy-peer-deps.
           npm run build
 
       - name: Build Debug APK
