@@ -52,6 +52,8 @@ data class OmniCastUiState(
     val preferIr: Boolean = false,
     val remoteMode: RemoteViewMode = RemoteViewMode.BUTTONS,
     val selectedWidgetId: String? = null,
+    val gridWidgets: List<RemoteWidgetItem> = DefaultLayouts.defaultLazyGridKeys,
+    val selectedGridWidgetId: String? = null,
     val isTransmitting: Boolean = false,
     val isScanning: Boolean = false,
     val discoveredDevices: List<DiscoveredLanTv> = emptyList(),
@@ -102,6 +104,7 @@ class OmniCastViewModel(application: Application) : AndroidViewModel(application
             activeDeviceId = resolvedActiveId,
             layouts = repo.loadLayouts(),
             macros = repo.loadMacros(),
+            gridWidgets = repo.loadGridWidgets(),
             isDark = repo.loadIsDark(),
             hapticsEnabled = repo.loadHapticsEnabled(),
             hasIrBlaster = VizioIrBlaster.hasIrEmitter(getApplication()),
@@ -494,6 +497,71 @@ class OmniCastViewModel(application: Application) : AndroidViewModel(application
                 selectedWidgetId = if (it.selectedWidgetId == widgetId) null else it.selectedWidgetId
             )
         }
+    }
+
+    // Responsive Lazy Grid Remote Operations
+    fun selectGridWidget(widgetId: String?) {
+        _uiState.update { it.copy(selectedGridWidgetId = widgetId) }
+    }
+
+    fun addGridWidget(template: RemoteWidgetItem) {
+        val created = template.copy(
+            id = "grid-${System.currentTimeMillis()}-${(1000..9999).random()}",
+            type = com.omnicast.remote.model.RemoteBlockType.BUTTON
+        )
+        val next = _uiState.value.gridWidgets + created
+        repo.saveGridWidgets(next)
+        _uiState.update { it.copy(gridWidgets = next, selectedGridWidgetId = created.id) }
+    }
+
+    fun updateGridWidget(
+        widgetId: String,
+        label: String? = null,
+        span: Int? = null,
+        action: RemoteActionKey? = null,
+        accent: ButtonAccent? = null
+    ) {
+        val next = _uiState.value.gridWidgets.map { w ->
+            if (w.id == widgetId) {
+                w.copy(
+                    label = label ?: w.label,
+                    span = span ?: w.span,
+                    action = action ?: w.action,
+                    accent = accent ?: w.accent
+                )
+            } else w
+        }
+        repo.saveGridWidgets(next)
+        _uiState.update { it.copy(gridWidgets = next) }
+    }
+
+    fun moveGridWidget(widgetId: String, delta: Int) {
+        val current = _uiState.value.gridWidgets.toMutableList()
+        val idx = current.indexOfFirst { it.id == widgetId }
+        if (idx == -1) return
+        val target = idx + delta
+        if (target !in current.indices) return
+        val item = current.removeAt(idx)
+        current.add(target, item)
+        repo.saveGridWidgets(current)
+        _uiState.update { it.copy(gridWidgets = current) }
+    }
+
+    fun removeGridWidget(widgetId: String) {
+        val next = _uiState.value.gridWidgets.filterNot { it.id == widgetId }
+        repo.saveGridWidgets(next)
+        _uiState.update {
+            it.copy(
+                gridWidgets = next,
+                selectedGridWidgetId = if (it.selectedGridWidgetId == widgetId) null else it.selectedGridWidgetId
+            )
+        }
+    }
+
+    fun resetGridWidgets() {
+        val defaults = DefaultLayouts.defaultLazyGridKeys
+        repo.saveGridWidgets(defaults)
+        _uiState.update { it.copy(gridWidgets = defaults, selectedGridWidgetId = null) }
     }
 
     // Device & Code Bank Operations

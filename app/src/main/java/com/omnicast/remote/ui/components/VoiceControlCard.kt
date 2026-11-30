@@ -1,12 +1,5 @@
 package com.omnicast.remote.ui.components
 
-import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.speech.RecognizerIntent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +15,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -35,12 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import com.omnicast.remote.model.ParsedVoiceCommand
 import com.omnicast.remote.ui.theme.AmberStandby
 import com.omnicast.remote.ui.theme.EmeraldLive
@@ -65,40 +57,10 @@ fun VoiceControlCard(
     onVoiceError: (String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-
-    val voiceActivityLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val spoken = result.data
-            ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-            ?.firstOrNull()
-        if (!spoken.isNullOrBlank()) {
-            onRunPhrase(spoken)
-        }
-    }
-
-    fun launchSpeechRecognizer() {
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak TV command (e.g. Open Netflix, Volume up)")
-        }
-        try {
-            voiceActivityLauncher.launch(intent)
-        } catch (_: ActivityNotFoundException) {
-            onVoiceError("Device speech service unavailable. Type or tap a sample voice phrase below.")
-        }
-    }
-
-    val micPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            launchSpeechRecognizer()
-        } else {
-            onVoiceError("Microphone permission denied. Allow mic access or test a command below.")
-        }
-    }
+    val voiceController = rememberVoiceCommandController(
+        onTranscriptResult = onRunPhrase,
+        onVoiceError = onVoiceError
+    )
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -115,31 +77,69 @@ fun VoiceControlCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = SignalOrange, modifier = Modifier.size(18.dp))
-                    Text(
-                        text = "Voice Remote Control",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = null,
+                            tint = SignalOrange,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "Voice Remote Control",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .testTag("voice_mic_permission_badge")
+                            .clickable(enabled = !voiceController.hasMicPermission) {
+                                voiceController.requestPermissionOnly()
+                            },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (voiceController.hasMicPermission) {
+                            EmeraldLive.copy(alpha = 0.12f)
+                        } else {
+                            AmberStandby.copy(alpha = 0.12f)
+                        },
+                        border = BorderStroke(
+                            1.dp,
+                            if (voiceController.hasMicPermission) {
+                                EmeraldLive.copy(alpha = 0.35f)
+                            } else {
+                                AmberStandby.copy(alpha = 0.4f)
+                            }
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (voiceController.hasMicPermission) Icons.Default.CheckCircle else Icons.Default.MicOff,
+                                contentDescription = null,
+                                tint = if (voiceController.hasMicPermission) EmeraldLive else AmberStandby,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = if (voiceController.hasMicPermission) "Mic Permission Ready" else "Tap to Allow Mic",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (voiceController.hasMicPermission) EmeraldLive else AmberStandby
+                            )
+                        }
+                    }
                 }
 
+                Spacer(Modifier.width(8.dp))
+
                 Button(
-                    onClick = {
-                        onVoiceError(null)
-                        val granted = ContextCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.RECORD_AUDIO
-                        ) == PackageManager.PERMISSION_GRANTED
-                        if (granted) {
-                            launchSpeechRecognizer()
-                        } else {
-                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                        }
-                    },
+                    onClick = voiceController.requestPermissionAndListen,
                     colors = ButtonDefaults.buttonColors(containerColor = SignalOrange),
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
@@ -209,7 +209,7 @@ fun VoiceControlCard(
                         )
                         if (lastParsed.matched) {
                             Text(
-                                text = lastParsed.actions.joinToString(" → ") { it.name },
+                                text = lastParsed.actions.joinToString(" -> ") { it.name },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = EmeraldLive,
                                 modifier = Modifier.padding(start = 8.dp)

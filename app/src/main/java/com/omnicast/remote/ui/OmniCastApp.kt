@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Tv
@@ -59,7 +62,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.omnicast.remote.ui.components.rememberVoiceCommandController
 import com.omnicast.remote.ui.screens.DevicesScreen
+import com.omnicast.remote.ui.screens.GridRemoteScreen
 import com.omnicast.remote.ui.screens.MacrosScreen
 import com.omnicast.remote.ui.screens.OnnCodesScreen
 import com.omnicast.remote.ui.screens.RemoteScreen
@@ -72,6 +77,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object RouteRemote
+
+@Serializable
+data object RouteGridRemote
 
 @Serializable
 data object RouteOnnCodes
@@ -91,6 +99,7 @@ private data class NavTab(
 
 private val NAV_TABS = listOf(
     NavTab("Remote", Icons.Default.GridView, RouteRemote, "nav_tab_remote"),
+    NavTab("Grid", Icons.Default.Apps, RouteGridRemote, "nav_tab_grid_remote"),
     NavTab("Onn Codes", Icons.Default.Book, RouteOnnCodes, "nav_tab_onn_codes"),
     NavTab("Wi-Fi TVs", Icons.Default.Tv, RouteDevices, "nav_tab_devices"),
     NavTab("Macros", Icons.Default.Bolt, RouteMacros, "nav_tab_macros")
@@ -124,6 +133,8 @@ fun OmniCastApp(
             topBar = {
                 OmniCastTopBar(
                     uiState = uiState,
+                    onVoiceCommand = viewModel::runVoiceCommand,
+                    onVoiceError = viewModel::setVoiceError,
                     onScanWifi = {
                         viewModel.scanLocalWifi()
                         navigateTo(RouteDevices)
@@ -210,6 +221,12 @@ fun OmniCastApp(
                             onNavigateToDevices = { navigateTo(RouteDevices) }
                         )
                     }
+                    composable<RouteGridRemote> {
+                        GridRemoteScreen(
+                            uiState = uiState,
+                            viewModel = viewModel
+                        )
+                    }
                     composable<RouteOnnCodes> {
                         OnnCodesScreen(
                             uiState = uiState,
@@ -239,12 +256,18 @@ fun OmniCastApp(
 @Composable
 private fun OmniCastTopBar(
     uiState: OmniCastUiState,
+    onVoiceCommand: (String) -> Unit,
+    onVoiceError: (String?) -> Unit,
     onScanWifi: () -> Unit,
     onSelectDevices: () -> Unit,
     onToggleTheme: () -> Unit
 ) {
     val active = uiState.activeDevice
     val tvPowered = active.state.power
+    val voiceController = rememberVoiceCommandController(
+        onTranscriptResult = onVoiceCommand,
+        onVoiceError = onVoiceError
+    )
 
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -309,8 +332,20 @@ private fun OmniCastTopBar(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    IconButton(
+                        onClick = voiceController.requestPermissionAndListen,
+                        modifier = Modifier.size(48.dp).testTag("topbar_voice_btn")
+                    ) {
+                        Icon(
+                            imageVector = if (voiceController.hasMicPermission) Icons.Default.Mic else Icons.Default.MicOff,
+                            contentDescription = if (voiceController.hasMicPermission) "Trigger voice TV command" else "Request mic permission for voice commands",
+                            tint = if (voiceController.hasMicPermission) SignalOrange else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
                     IconButton(
                         onClick = onToggleTheme,
                         modifier = Modifier.size(44.dp).testTag("topbar_theme_toggle")

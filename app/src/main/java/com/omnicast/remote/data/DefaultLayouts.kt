@@ -164,6 +164,48 @@ object DefaultLayouts {
         RemoteWidgetItem("tpl-yt", RemoteBlockType.BUTTON, "YouTube", RemoteActionKey.AppYouTube, iconName = "Play", span = 2, accent = ButtonAccent.STREAMING)
     )
 
+    val defaultLazyGridKeys: List<RemoteWidgetItem> = listOf(
+        RemoteWidgetItem("grid-power", RemoteBlockType.BUTTON, "Power", RemoteActionKey.Power, iconName = "Power", span = 1, accent = ButtonAccent.DANGER, subLabel = "TV"),
+        RemoteWidgetItem("grid-input", RemoteBlockType.BUTTON, "Input", RemoteActionKey.InputCycle, iconName = "Tv", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Source"),
+        RemoteWidgetItem("grid-home", RemoteBlockType.BUTTON, "Home", RemoteActionKey.Home, iconName = "Home", span = 1, accent = ButtonAccent.PRIMARY, subLabel = "OS"),
+        RemoteWidgetItem("grid-mute", RemoteBlockType.BUTTON, "Mute", RemoteActionKey.VolumeMute, iconName = "VolumeX", span = 1, accent = ButtonAccent.MUTED, subLabel = "Audio"),
+
+        RemoteWidgetItem("grid-rev", RemoteBlockType.BUTTON, "Rewind", RemoteActionKey.Rev, iconName = "Rewind", span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-up", RemoteBlockType.BUTTON, "Up", RemoteActionKey.Up, iconName = "ArrowUp", span = 2, accent = ButtonAccent.PRIMARY, subLabel = "Nav"),
+        RemoteWidgetItem("grid-menu", RemoteBlockType.BUTTON, "Menu", RemoteActionKey.Info, iconName = "Asterisk", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Options"),
+
+        RemoteWidgetItem("grid-left", RemoteBlockType.BUTTON, "Left", RemoteActionKey.Left, iconName = "ArrowLeftNav", span = 1, accent = ButtonAccent.PRIMARY),
+        RemoteWidgetItem("grid-ok", RemoteBlockType.BUTTON, "OK", RemoteActionKey.Select, iconName = "Select", span = 2, accent = ButtonAccent.PRIMARY, subLabel = "Select"),
+        RemoteWidgetItem("grid-right", RemoteBlockType.BUTTON, "Right", RemoteActionKey.Right, iconName = "ArrowRightNav", span = 1, accent = ButtonAccent.PRIMARY),
+
+        RemoteWidgetItem("grid-back", RemoteBlockType.BUTTON, "Back", RemoteActionKey.Back, iconName = "ArrowLeft", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Return"),
+        RemoteWidgetItem("grid-down", RemoteBlockType.BUTTON, "Down", RemoteActionKey.Down, iconName = "ArrowDown", span = 2, accent = ButtonAccent.PRIMARY, subLabel = "Nav"),
+        RemoteWidgetItem("grid-play", RemoteBlockType.BUTTON, "Play / Pause", RemoteActionKey.Play, iconName = "Play", span = 1, accent = ButtonAccent.DEFAULT),
+
+        RemoteWidgetItem("grid-vol-up", RemoteBlockType.BUTTON, "Vol +", RemoteActionKey.VolumeUp, iconName = "Volume2", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Audio"),
+        RemoteWidgetItem("grid-vol-dn", RemoteBlockType.BUTTON, "Vol -", RemoteActionKey.VolumeDown, iconName = "Volume1", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Audio"),
+        RemoteWidgetItem("grid-ch-up", RemoteBlockType.BUTTON, "Ch +", RemoteActionKey.ChannelUp, iconName = "ChannelUp", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Tuner"),
+        RemoteWidgetItem("grid-ch-dn", RemoteBlockType.BUTTON, "Ch -", RemoteActionKey.ChannelDown, iconName = "ChannelDown", span = 1, accent = ButtonAccent.DEFAULT, subLabel = "Tuner"),
+
+        RemoteWidgetItem("grid-fwd", RemoteBlockType.BUTTON, "Fast Fwd", RemoteActionKey.Fwd, iconName = "FastForward", span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-hdmi1", RemoteBlockType.BUTTON, "HDMI 1", RemoteActionKey.InputHDMI1, iconName = "Monitor", span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-hdmi2", RemoteBlockType.BUTTON, "HDMI 2", RemoteActionKey.InputHDMI2, iconName = "Monitor", span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-search", RemoteBlockType.BUTTON, "Search", RemoteActionKey.Search, iconName = "Search", span = 1, accent = ButtonAccent.DEFAULT),
+
+        RemoteWidgetItem("grid-num-1", RemoteBlockType.BUTTON, "1", RemoteActionKey.Num1, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-2", RemoteBlockType.BUTTON, "2", RemoteActionKey.Num2, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-3", RemoteBlockType.BUTTON, "3", RemoteActionKey.Num3, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-4", RemoteBlockType.BUTTON, "4", RemoteActionKey.Num4, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-5", RemoteBlockType.BUTTON, "5", RemoteActionKey.Num5, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-6", RemoteBlockType.BUTTON, "6", RemoteActionKey.Num6, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-7", RemoteBlockType.BUTTON, "7", RemoteActionKey.Num7, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-8", RemoteBlockType.BUTTON, "8", RemoteActionKey.Num8, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-9", RemoteBlockType.BUTTON, "9", RemoteActionKey.Num9, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-num-0", RemoteBlockType.BUTTON, "0", RemoteActionKey.Num0, span = 1, accent = ButtonAccent.DEFAULT),
+        RemoteWidgetItem("grid-netflix", RemoteBlockType.BUTTON, "Netflix", RemoteActionKey.AppNetflix, iconName = "Tv", span = 1, accent = ButtonAccent.STREAMING),
+        RemoteWidgetItem("grid-youtube", RemoteBlockType.BUTTON, "YouTube", RemoteActionKey.AppYouTube, iconName = "Play", span = 1, accent = ButtonAccent.STREAMING)
+    )
+
     val defaultDevices: List<SmartTvDevice> = listOf(
         SmartTvDevice(
             id = "dev-onn-55s4v1",

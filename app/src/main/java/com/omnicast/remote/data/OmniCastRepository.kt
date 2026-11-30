@@ -3,6 +3,7 @@ package com.omnicast.remote.data
 import android.content.Context
 import com.omnicast.remote.model.RemoteLayoutProfile
 import com.omnicast.remote.model.RemoteMacro
+import com.omnicast.remote.model.RemoteWidgetItem
 import com.omnicast.remote.model.SmartTvDevice
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -18,6 +19,7 @@ class OmniCastRepository(private val context: Context) {
     private val devicesFile = File(context.filesDir, "omnicast_devices_v2.json")
     private val layoutsFile = File(context.filesDir, "omnicast_layouts_v2.json")
     private val macrosFile = File(context.filesDir, "omnicast_macros_v1.json")
+    private val gridWidgetsFile = File(context.filesDir, "omnicast_grid_widgets_v1.json")
 
     fun loadDevices(): List<SmartTvDevice> {
         return try {
@@ -83,6 +85,26 @@ class OmniCastRepository(private val context: Context) {
     fun saveMacros(macros: List<RemoteMacro>) {
         try {
             macrosFile.writeText(json.encodeToString(macros))
+        } catch (_: Exception) {
+        }
+    }
+
+    fun loadGridWidgets(): List<RemoteWidgetItem> {
+        return try {
+            if (gridWidgetsFile.exists()) {
+                json.decodeFromString<List<RemoteWidgetItem>>(gridWidgetsFile.readText())
+                    .ifEmpty { DefaultLayouts.defaultLazyGridKeys }
+            } else {
+                DefaultLayouts.defaultLazyGridKeys
+            }
+        } catch (_: Exception) {
+            DefaultLayouts.defaultLazyGridKeys
+        }
+    }
+
+    fun saveGridWidgets(widgets: List<RemoteWidgetItem>) {
+        try {
+            gridWidgetsFile.writeText(json.encodeToString(widgets))
         } catch (_: Exception) {
         }
     }
